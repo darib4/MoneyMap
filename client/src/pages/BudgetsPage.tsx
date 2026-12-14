@@ -1,85 +1,28 @@
-import {useEffect, useState} from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import {useState} from "react";
+import { useOutletContext } from "react-router-dom";
 import { Wallet} from "lucide-react";
 import AddBudgetForm from "../components/AddBudgetForm";
 import DeleteBudgetButton from "../components/DeleteBudgetButton";
 import EditBudgetButton from "../components/EditBudgetButton";
 import BudgetProgress from "../components/BudgetProgress";
 
-import type {
-    Budget,
-    BudgetsResponse
-} from "../types/budgets-type";
+import {useBudgets} from "../hooks/useBudgets";
+import { getMonthKey } from "../utils/dashboard";
 
 function BudgetsPage() {
-    const [budgets, setBudgets] = useState<Budget[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const [selectedMonth, setSelectedMonth] = useState(() => {
-        const today = new Date();
-
-        return `${today.getFullYear()}-${String(
-            today.getMonth() + 1
-        ).padStart(2, "0")}`;
-    });
+    const [selectedMonth, setSelectedMonth] = useState(() => getMonthKey(new Date()));
 
     const {transactionsVersion} = useOutletContext<{
         transactionsVersion: number;
     }>();
 
-    const navigate = useNavigate();
+    const {
+        budgets,
+        isLoading,
+        error,
+        reload
+    } = useBudgets(selectedMonth, transactionsVersion);
 
-    useEffect(() => {
-        const controller = new AbortController();
-
-        async function loadBudgets() {
-            setIsLoading(true);
-            setError("");
-
-            try{
-                const response = await fetch(`/api/budgets?month=${encodeURIComponent(selectedMonth)}`,
-                    {
-                        credentials: "include",
-                        signal: controller.signal
-                    }
-                );
-
-                if(controller.signal.aborted){
-                    return;
-                }
-
-                if(response.status === 401) {
-                    navigate("/login", {replace: true});
-                    return;
-                }
-
-                if(!response.ok) {
-                    throw new Error("Could not load budgets.");
-                }
-
-                const data: BudgetsResponse = await response.json();
-
-                if(!controller.signal.aborted) {
-                    setBudgets(data.budgets);
-                }
-            } catch {
-                if(!controller.signal.aborted) {
-                    setError("Could not load budgets. Please try again.");
-                }
-            } finally {
-                if(!controller.signal.aborted) {
-                    setIsLoading(false);
-                }
-            }
-        }
-        loadBudgets();
-
-        return () => {
-            controller.abort();
-        };
-    }, [navigate, selectedMonth, refreshKey, transactionsVersion]);
 
     return(
         <section className="mx-auto w-full max-w-[1480px]">
@@ -128,7 +71,7 @@ function BudgetsPage() {
                     month={selectedMonth}
                     onSaved={(savedMonth: string) => {
                         setSelectedMonth(savedMonth);
-                        setRefreshKey((current) => current + 1);
+                        reload();
                     }}
                 />
 
@@ -147,7 +90,7 @@ function BudgetsPage() {
 
                             <button
                                 type="button"
-                                onClick={() => setRefreshKey((current) => current + 1)}
+                                onClick={reload}
                                 className="
                                     mt-4 cursor-pointer rounded-lg border-0
                                     bg-[#0f4d3c] px-4 py-2 text-white
@@ -230,16 +173,12 @@ function BudgetsPage() {
                                                     budgetId={budget.id}
                                                     category={budget.category}
                                                     limitCents={budget.limitCents}
-                                                    onSaved={() =>
-                                                        setRefreshKey((current) => current + 1)
-                                                }/>
+                                                    onSaved={reload}/>
 
                                                 <DeleteBudgetButton
                                                     budgetId={budget.id}
                                                     category={budget.category}
-                                                    onDeleted={() =>
-                                                        setRefreshKey((current) => current + 1)
-                                                    }
+                                                    onDeleted={reload}
                                                 />
                                             </div>
                                     </article>

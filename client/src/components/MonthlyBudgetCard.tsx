@@ -1,81 +1,25 @@
-import {useEffect, useState} from "react";
-import {Link, useNavigate, useOutletContext} from "react-router-dom";
+import {Link, useOutletContext} from "react-router-dom";
 import {ArrowRight, Wallet} from "lucide-react";
-
-import type {
-    Budget,
-    BudgetsResponse
-} from "../types/budgets-type";
 
 import { formatMonthLabel } from "../utils/dashboard";
 import BudgetProgress from "./BudgetProgress";
+import {useBudgets} from "../hooks/useBudgets";
 
 type MonthlyBudgetCardProps = {
     month: string;
 };
 
 function MonthlyBudgetCard({month}: MonthlyBudgetCardProps) {
-    const [budgets, setBudgets] = useState<Budget[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [refreshKey, setRefreshKey] = useState(0);
-
     const {transactionsVersion} = useOutletContext<{
-        transactionsVersion: number
+        transactionsVersion: number;
     }>();
 
-    const navigate = useNavigate();
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        async function loadBudgets() {
-            setIsLoading(true);
-            setError("");
-
-            try{
-                const response = await fetch(
-                    `/api/budgets?month=${encodeURIComponent(month)}`,
-                    {
-                        credentials: "include",
-                        signal: controller.signal
-                    }
-                );
-
-                if(controller.signal.aborted) {
-                    return;
-                }
-
-                if(response.status === 401){
-                    navigate("/login", {replace: true});
-                    return;
-                }
-
-                if(!response.ok){
-                    throw new Error("Could not load budgets.");
-                }
-
-                const data: BudgetsResponse = await response.json();
-
-                if(!controller.signal.aborted) {
-                    setBudgets(data.budgets);
-                }
-            } catch{
-                if(!controller.signal.aborted) {
-                    setError("Could not load your budget.");
-                }
-            } finally {
-                if(!controller.signal.aborted) {
-                    setIsLoading(false);
-                }
-            }
-        } 
-        loadBudgets();
-
-        return () => {
-            controller.abort();
-        };
-    }, [month, navigate, refreshKey, transactionsVersion]);
+    const {
+        budgets,
+        isLoading,
+        error,
+        reload
+    } = useBudgets(month, transactionsVersion);
 
     const totalLimitCents = budgets.reduce(
         (total, budget) => total + budget.limitCents,
@@ -121,9 +65,7 @@ function MonthlyBudgetCard({month}: MonthlyBudgetCardProps) {
 
                     <button
                         type="button"
-                        onClick={() => 
-                            setRefreshKey((current) => current + 1)
-                        }
+                        onClick={reload }
                         className="
                             mt-3 cursor-pointer rounded-lg border-0
                             bg-[#0f4d3c] px-3 py-2

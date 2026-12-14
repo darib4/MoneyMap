@@ -1,74 +1,30 @@
-import {useEffect, useState} from "react";
-import {useNavigate, useOutletContext, useSearchParams} from "react-router-dom";
+import {useState} from "react";
+import {useOutletContext, useSearchParams} from "react-router-dom";
 
 import DeleteTransactionButton from "../components/DeleteTransactionButton";
 import SummaryCard  from "../components/SummaryCard";
-import type {
-    Transaction,
-    TransactionsResponse
-} from "../types/transaction-types"
+import { useTransactions } from "../hooks/useTransactions";
 
 import {
     euroFormatter as currencyFormatter
 } from "../utils/money";
 
 function TransactionsPage() {
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [refreshKey, setRefreshKey] = useState(0);
     const [typeFilter, setTypeFilter] = useState("all");
-    const {transactionsVersion} = useOutletContext<{transactionsVersion: number;}>();
+    const {transactionsVersion} = useOutletContext<{
+        transactionsVersion: number;
+    }>();
 
-    const navigate = useNavigate();
+    const {
+        transactions,
+        isLoading,
+        error,
+        reload
+    } = useTransactions(transactionsVersion);
 
     const [searchParams] = useSearchParams();
+
     const searchQuery = (searchParams.get("q") ?? "").trim().toLowerCase();
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        async function loadTransactions() {
-            setIsLoading(true);
-            setError("");
-
-            try{
-                const response = await fetch("/api/transactions", {
-                    credentials: "include",
-                    signal: controller.signal
-                });
-
-                if(response.status === 401) {
-                    navigate("/login", {replace: true});
-                    return;
-                }
-
-                if(!response.ok) {
-                    throw new Error("Could not load transactions.");
-                }
-
-                const data:  TransactionsResponse = await response.json();
-
-                if(!controller.signal.aborted) {
-                    setTransactions(data.transactions);
-                }
-            } catch {
-                if(!controller.signal.aborted) {
-                    setError("Could not load transactions. Please refresh to try again.");
-                }
-            } finally {
-                if(!controller.signal.aborted) {
-                    setIsLoading(false);
-                }
-            }
-        }
-
-        loadTransactions();
-
-        return () => {
-            controller.abort();
-        };
-    }, [navigate, refreshKey, transactionsVersion]);
 
     const filteredTransactions = transactions.filter((transaction) => {
         const description = transaction.description.toLowerCase();
@@ -274,9 +230,7 @@ function TransactionsPage() {
                                             <DeleteTransactionButton
                                                 transactionId={transaction.id}
                                                 description={transaction.description}
-                                                onDeleted={() =>
-                                                    setRefreshKey((current) => current + 1)
-                                                }
+                                                onDeleted={reload}
                                             />
                                         </td>
                                     </tr>

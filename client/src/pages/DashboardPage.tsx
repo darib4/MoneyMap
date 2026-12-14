@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { lazy, Suspense, useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
 import {
     ArrowDown,
     ArrowUp,
@@ -12,11 +12,7 @@ import {
 
 import DashboardMetricCard from "../components/DashboardMetricCard";
 import MonthlyBudgetCard from "../components/MonthlyBudgetCard";
-
-import type {
-    Transaction,
-    TransactionsResponse
-} from "../types/transaction-types";
+import { useTransactions } from "../hooks/useTransactions";
 
 import {
     buildCashFlow,
@@ -33,69 +29,20 @@ const IncomeExpenseChart = lazy(
 );
 
 function DashboardPage() {
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [refreshKey, setRefreshKey] = useState(0);
+    const {transactionsVersion} = useOutletContext<{
+        transactionsVersion: number;
+    }>();
+
+    const {
+        transactions,
+        isLoading,
+        error,
+        reload
+    } = useTransactions(transactionsVersion);
 
     const currentMonth = getMonthKey(new Date());
-
     const [selectedMonth, setSelectedMonth] = useState(currentMonth);
     const [chartMonths, setChartMonths] = useState<3 | 6 | 12>(6);
-
-    const navigate = useNavigate();
-    const {transactionsVersion} = useOutletContext<{transactionsVersion: number}>();
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        async function loadDashboard() {
-            setIsLoading(true);
-            setError("");
-
-            try {
-                const response = await fetch("/api/transactions", {
-                    credentials: "include",
-                    signal: controller.signal
-                });
-
-                if (controller.signal.aborted) {
-                    return;
-                }
-
-                if (response.status === 401) {
-                    navigate("/login", { replace: true });
-                    return;
-                }
-
-                if (!response.ok) {
-                    throw new Error("Could not load dashboard.");
-                }
-
-                const data: TransactionsResponse = await response.json();
-
-                if (!controller.signal.aborted) {
-                    setTransactions(data.transactions);
-                }
-            } catch {
-                if (!controller.signal.aborted) {
-                    setError(
-                        "Could not load your dashboard. Please try again."
-                    );
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setIsLoading(false);
-                }
-            }
-        }
-
-        loadDashboard();
-
-        return () => {
-            controller.abort();
-        };
-    }, [navigate, refreshKey, transactionsVersion]);
 
     const availableMonths = getAvailableMonths(
         transactions,
@@ -157,9 +104,7 @@ function DashboardPage() {
 
                 <button
                     type="button"
-                    onClick={() =>
-                        setRefreshKey((current) => current + 1)
-                    }
+                    onClick={reload}
                     className="
                         mt-4 cursor-pointer rounded-lg border-0
                         bg-[#0f4d3c] px-4 py-2 text-white
