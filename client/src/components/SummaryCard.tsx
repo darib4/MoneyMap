@@ -17,7 +17,7 @@ function SummaryCard({
 }: SummaryCardProps) {
     return (
         <div className="
-            min-w-0 rounded-2x1
+            min-w-0 rounded-2xl
             border border-solid border-[#dce3e8]
             bg-white p-6"
         >
@@ -25,7 +25,7 @@ function SummaryCard({
 
             <dd
                 className={`
-                    m-0 text-[clamp(22px, 2vw, 30px)]
+                    m-0 text-[clamp(22px,2vw,30px)]
                     font-bold tabular-nums
                     [overflow-wrap:anywhere]
                     ${toneClasses[tone]}

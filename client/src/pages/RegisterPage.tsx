@@ -162,14 +162,14 @@ function RegisterPage() {
                     <section
                         className="
                             w-full max-w-[430px]
-                            rounded-2x1 bg-[#74C69D] p-6
+                            rounded-2xl bg-[#74C69D] p-6
                             min-[761px]:p-10
                             "
                         >
                             <h2
                                 className="
-                                    mb-5 nt-0 text-center text-2x1 font-bold
-                                    text-[hsl(160, 59%, 20%)]
+                                    mb-5 mt-0 text-center text-2xl font-bold
+                                    text-[hsl(160,59%,20%)]
                                     "
                                 >
                                     Create account

@@ -16,10 +16,10 @@ const navigationItems = [
 ];
 
 const linkStyles = `
-    flex tems-center gap-3 rounded-xl px-4 py-3.5 
+    flex items-center gap-3 rounded-xl px-4 py-3.5 
     text-base no-underline transition-colors
     focus-visible:outline-2 focus-visible:outline-offset-2 
-    focus-visible:outline:white
+    focus-visible:outline-white
 `;
 
 
@@ -31,7 +31,7 @@ function Sidebar() {
                     px-4 py-6
                     min-[601px]:w-60"
         >
-            <div className="mb-8 flex items-items-center gap-3 px-2 py-2">
+            <div className="mb-8 flex items-center gap-3 px-2 py-2">
                 <img
                     src="/assets/logo.png"
                     alt=""

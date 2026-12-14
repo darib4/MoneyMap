@@ -27,7 +27,8 @@ function TransactionSearch() {
             className="
                 order-3 flex w-full min-w-0 items-center
                 overflow-hidden rounded-lg
-                border border-solid border-[dce3e8]
+                border border-solid 
+                border-[#dce3e8]
                 bg-white
                 focus-within:ring-2
                 focus-within:ring-[#0f4d3c]/20

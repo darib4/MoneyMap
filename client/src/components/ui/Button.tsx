@@ -7,18 +7,18 @@ type ButtonProps = ComponentPropsWithoutRef<"button"> & {
 
 const variantStyles = {
     primary: `
-        border-[#0f4d3c] bg-[#0f4d3c] text-white +
-        enabled:hover:bg-[#16734b] +
+        border-[#0f4d3c] bg-[#0f4d3c] text-white 
+        enabled:hover:bg-[#16734b] 
         focus-visible:outline-[#0f4d3c]`,
     
     secondary: `
-        border-[#0f4d3c] bg-white text-[#0f4d3c] +
-        enabled:hover:bg-[#0f4d3c] enabled:hover:text-white +
+        border-[#0f4d3c] bg-white text-[#0f4d3c] 
+        enabled:hover:bg-[#0f4d3c] enabled:hover:text-white 
         focus-visible:outline-[#0f4d3c]`,
     
     danger: `
         border-red-200 bg-white text-red-700 +
-        enabled:hover:bg-red-700 enabled:hover:text-white +
+        enabled:hover:bg-red-700 enabled:hover:text-white 
         focus-visible:outline-red-700`
 };
 

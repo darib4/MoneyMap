@@ -22,7 +22,7 @@ function DashboardMetricCard({
     return(
         <article
             className="
-                flex min-w-0 items-center gap-3 rounded-2x1
+                flex min-w-0 items-center gap-3 rounded-2xl
                 border border-solid border-[#dce3e8]
                 bg-white p-4 shadow-sm"
         >
