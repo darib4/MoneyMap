@@ -118,12 +118,12 @@ function AddTransactionForm({onSaved}: AddTransactionFormPage) {
 
                 <label className="flex min-w-0 flex-col gap-2 text-sm text-[#526477]">
                     Description
-                    <input name="description" type = "description" maxLength={255} className={inputStyles} required />
+                    <input name="description" type="text" maxLength={255} className={inputStyles} required />
                 </label>
 
                 <label className="flex min-w-0 flex-col gap-2 text-sm text-[#526477]">
                     Category
-                    <input name="category" type = "category" maxLength={50} className={inputStyles} required />
+                    <input name="category" type="text" maxLength={50} className={inputStyles} required />
                 </label>
 
                 <label className="flex min-w-0 flex-col gap-2 text-sm text-[#526477]">
@@ -136,7 +136,7 @@ function AddTransactionForm({onSaved}: AddTransactionFormPage) {
 
                 <label className="flex min-w-0 flex-col gap-2 text-sm text-[#526477]">
                     Amount (€)
-                    <input name="amount" type = "amount" inputMode="decimal" className={inputStyles} required />
+                    <input name="amount" type="text" inputMode="decimal" className={inputStyles} required />
                 </label>
 
                 <Button
