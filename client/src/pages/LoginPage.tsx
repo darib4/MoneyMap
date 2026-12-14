@@ -2,6 +2,13 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
+import {ApiError, apiRequest} from "../api/client";
+import type {AuthUser} from "../context/auth-context";
+import {useAuth} from "../hooks/useAuth";
+
+type LoginResponse = {
+    user: AuthUser;
+};
 
 const inputWrapperStyles =
     "flex items-center rounded-lg border border-solid border-[#d1d5db] " +
@@ -20,6 +27,7 @@ function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate();
+    const {setCurrentUser} = useAuth();
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -32,32 +40,27 @@ function LoginPage() {
         setIsSubmitting(true);
 
         try {
-            const response = await fetch("/api/auth/login", {
+            const response = await apiRequest("/api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                credentials: "include",
                 body: JSON.stringify({
                     email,
                     password
                 })
             });
 
-            if (!response.ok) {
-                throw new Error(
-                    response.status === 401
-                        ? "Invalid email or password."
-                        : "Login failed. Please try again."
-                );
-            }
+            const data: LoginResponse = await response.json();
 
-            navigate("/transactions", { replace: true });
+            setCurrentUser(data.user);
+            navigate("/transactions", {replace: true});
+
         } catch (error) {
             setError(
-                error instanceof Error
-                    ? error.message
-                    : "An unexpected error occurred."
+                error instanceof ApiError && error.status === 401
+                    ? "Invalid email or password."
+                    : "Login failed. Please try again."
             );
         } finally {
             setIsSubmitting(false);

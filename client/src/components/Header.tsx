@@ -3,20 +3,16 @@ import { useNavigate } from "react-router-dom";
 import { Sun, Moon, UserRound } from "lucide-react";
 import TransactionSearch from "./TransactionSearch";
 import AddTransactionLink from "./AddTransactionLink";
-
-type ProfileResponse = {
-    user: {
-        firstName: string;
-    };
-};
+import {apiRequest} from "../api/client";
+import {useAuth} from "../hooks/useAuth";
 
 type HeaderProps = {
     onAddTransaction: () => void;
 };
 
 function Header({onAddTransaction}: HeaderProps) {
-    const [firstName, setFirstName] = useState("");
-    const [profileError, setProfileError] = useState("");
+    const {user, setCurrentUser} = useAuth();
+    const firstName = user?.firstName ?? "";
 
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -26,48 +22,6 @@ function Header({onAddTransaction}: HeaderProps) {
     const profileButtonRef = useRef<HTMLButtonElement>(null);
 
     const navigate = useNavigate();
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        async function loadProfile() {
-            try {
-                const response = await fetch("/api/auth/me", {
-                    credentials: "include",
-                    signal: controller.signal
-                });
-
-                if (controller.signal.aborted) {
-                    return;
-                }
-
-                if (response.status === 401) {
-                    navigate("/login", { replace: true });
-                    return;
-                }
-
-                if (!response.ok) {
-                    throw new Error("Could not load profile.");
-                }
-
-                const data: ProfileResponse = await response.json();
-
-                if (!controller.signal.aborted) {
-                    setFirstName(data.user.firstName);
-                }
-            } catch {
-                if (!controller.signal.aborted) {
-                    setProfileError("Could not load your profile.");
-                }
-            }
-        }
-
-        loadProfile();
-
-        return () => {
-            controller.abort();
-        };
-    }, [navigate]);
 
     useEffect(() => {
         if (!isMenuOpen) {
@@ -108,15 +62,11 @@ function Header({onAddTransaction}: HeaderProps) {
         setIsLoggingOut(true);
 
         try {
-            const response = await fetch("/api/auth/logout", {
+            await apiRequest("/api/auth/logout", {
                 method: "POST",
-                credentials: "include"
             });
 
-            if (!response.ok) {
-                throw new Error("Logout failed.");
-            }
-
+            setCurrentUser(null);
             navigate("/login", { replace: true });
         } catch {
             setLogoutError("Could not log out. Please try again.");
@@ -162,19 +112,6 @@ function Header({onAddTransaction}: HeaderProps) {
                             ? `${greeting}, ${firstName}`
                             : "Welcome to MoneyMap"}
                     </p>
-
-                    {profileError ? (
-                        <p
-                            className="m-0 mt-1 text-sm text-red-700"
-                            role="alert"
-                        >
-                            {profileError}
-                        </p>
-                    ) : (
-                        <p className="m-0 mt-1 text-sm text-[#607286]">
-                            Here’s what’s happening with your money today.
-                        </p>
-                    )}
                 </div>
             </div>
 
