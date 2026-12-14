@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from "react";
-import { useNavigate } from "react-router-dom";
 import {ApiError, apiRequest} from "../api/client";
+import { useSessionExpired } from "./useSessionExpired";
 import type {
     Transaction,
     TransactionsResponse
@@ -12,7 +12,7 @@ export function useTransactions(transactionsVersion = 0) {
     const [error, setError] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
 
-    const navigate = useNavigate();
+    const handleSessionExpired = useSessionExpired();
 
     const reload = useCallback(() => {
         setRefreshKey((current) => current + 1);
@@ -43,7 +43,7 @@ export function useTransactions(transactionsVersion = 0) {
                 }
 
                 if(error instanceof ApiError && error.status === 401){
-                    navigate("/login", {replace: true});
+                    handleSessionExpired();
                     return;
                 }
                 setError("Could not load transactions. Please refresh to try again.");
@@ -59,7 +59,7 @@ export function useTransactions(transactionsVersion = 0) {
         return () => {
             controller.abort();
         };
-    }, [navigate, refreshKey, transactionsVersion]);
+    }, [handleSessionExpired, refreshKey, transactionsVersion]);
 
     return {
         transactions,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {ApiError, apiRequest} from "../api/client";
+import { useSessionExpired } from "./useSessionExpired";
 import type {
     Budget, 
     BudgetsResponse
@@ -15,7 +15,7 @@ export function useBudgets(
     const [error, setError] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
 
-    const navigate = useNavigate();
+    const handleSessionExpired = useSessionExpired();
 
     const reload = useCallback(() => {
         setRefreshKey((current) => current + 1);
@@ -47,7 +47,7 @@ export function useBudgets(
                 }
 
                 if(error instanceof ApiError && error.status === 401) {
-                    navigate("/login", {replace: true});
+                    handleSessionExpired();
                     return;
                 }
 
@@ -64,7 +64,7 @@ export function useBudgets(
         return () => {
             controller.abort();
         };
-    }, [month, navigate, refreshKey, transactionsVersion]);
+    }, [month, handleSessionExpired, refreshKey, transactionsVersion]);
 
     return {
         budgets,

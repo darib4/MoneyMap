@@ -1,10 +1,10 @@
 import {useEffect, useRef,useState} from "react";
-import { useNavigate } from "react-router-dom";
 import {Trash2} from "lucide-react";
 import {toast} from "react-toastify";
 import type { ToastContentProps } from "react-toastify";
 import Button from "./ui/Button";
 import { ApiError, apiRequest } from "../api/client";
+import { useSessionExpired } from "../hooks/useSessionExpired";
 
 type DeleteResourceButtonProps = {
     endpoint: string;
@@ -86,7 +86,7 @@ function DeleteResourceButton({
     const [isDeleting, setIsDeleting] = useState(false);
     const deleteLock = useRef(false);
 
-    const navigate = useNavigate();
+    const handleSessionExpired = useSessionExpired();
     const toastId = `delete-confirmation:${endpoint}`;
 
     useEffect(() => {
@@ -116,7 +116,7 @@ function DeleteResourceButton({
             if(error instanceof ApiError) {
                 if(error.status === 401) {
                     toast.info("Please log in again.");
-                    navigate("/login", {replace: true});
+                    handleSessionExpired();
                     return;
                 }
 

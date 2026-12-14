@@ -1,6 +1,5 @@
 import {useState} from "react";
 import type { SubmitEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import {Pencil} from "lucide-react";
 import {toast} from "react-toastify";
 import {
@@ -10,6 +9,7 @@ import {
 
 import Button from "./ui/Button";
 import {ApiError, apiRequest} from "../api/client";
+import { useSessionExpired } from "../hooks/useSessionExpired";
 
 type EditBudgetButtonProps = {
     budgetId: number;
@@ -29,7 +29,7 @@ function EditBudgetButton({
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const navigate = useNavigate();
+    const handleSessionExpired = useSessionExpired();
 
     function openEditor() {
         setAmount((limitCents/100).toFixed(2));
@@ -74,7 +74,7 @@ function EditBudgetButton({
         } catch (error) {
             if(error instanceof ApiError) {
                 if(error.status === 401) {
-                    navigate("/login", {replace: true});
+                    handleSessionExpired();
                     return;
                 }
 

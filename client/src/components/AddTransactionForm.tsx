@@ -1,6 +1,5 @@
 import {useState} from "react";
 import type { SubmitEvent } from "react";
-import {useNavigate} from "react-router-dom";
 import {toast} from "react-toastify";
 import {
     MONEY_INPUT_ERROR,
@@ -9,6 +8,7 @@ import {
 
 import Button from "./ui/Button";
 import { ApiError, apiRequest } from "../api/client";
+import { useSessionExpired } from "../hooks/useSessionExpired";
 
 
 const inputStyles =
@@ -26,7 +26,7 @@ function AddTransactionForm({onSaved}: AddTransactionFormPage) {
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const navigate = useNavigate();
+    const handleSessionExpired = useSessionExpired();
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -81,7 +81,7 @@ function AddTransactionForm({onSaved}: AddTransactionFormPage) {
             onSaved();
         } catch (error) {
             if(error instanceof ApiError && error.status === 401) {
-                navigate("/login", {replace: true});
+                handleSessionExpired();
                 return;
             }
 
