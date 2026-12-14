@@ -17,7 +17,7 @@ function BudgetProgress({
         return null;
     }
 
-    const remainingCents = limitCents = spentCents;
+    const remainingCents = limitCents - spentCents;
     const percentage = Math.round((spentCents/limitCents) * 100);
 
     const isOverBudget = remainingCents < 0; 

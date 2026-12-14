@@ -78,7 +78,7 @@ function EditBudgetButton({
                     return;
                 }
 
-                if(error.status === 409) {
+                if(error.status === 404) {
                     toast.info("This budget no longer exists.");
                     setIsEditing(false);
                     onSaved();
