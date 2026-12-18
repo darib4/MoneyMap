@@ -4,6 +4,7 @@ import authRouter from "./routes/auth.js";
 import sessionMiddleware from "./session.js";
 import transactionsRouter from "./routes/transactions.js";
 import budgetsRouter from "./routes/budgets.js";
+import goalsRouter from "./routes/goals.js";
 
 const app = express();
 const PORT = 3000;
@@ -13,6 +14,7 @@ app.use(sessionMiddleware);
 app.use("/api/auth", authRouter);
 app.use("/api/transactions", transactionsRouter);
 app.use("/api/budgets", budgetsRouter);
+app.use("/api/goals", goalsRouter);
 
 app.get("/api/health", function(request, response) {
     response.json({
